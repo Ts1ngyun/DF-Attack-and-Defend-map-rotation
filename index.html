@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>[S12]全面战场攻防地图轮换</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --surface: #131a22;
+      --surface-2: #19232e;
+      --border: #253343;
+      --text: #e8eef5;
+      --muted: #8ea0b5;
+      --accent: #22d3a6;
+      --accent-soft: rgba(34, 211, 166, 0.14);
+      --accent-border: rgba(34, 211, 166, 0.45);
+      --warn: #f59e0b;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at top center, #142230 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 40px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 2px;
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .clock {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.92rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .clock strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Hero Current Map Card */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, rgba(34, 211, 166, 0.12) 0%, var(--surface) 60%);
+      border-color: var(--accent-border);
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .current-sentence {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .current-sentence .map-name {
+      color: var(--accent);
+    }
+
+    .slot-pill {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.9rem;
+      color: var(--muted);
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .hero-meta {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .hero-meta strong {
+      color: var(--text);
+    }
+
+    .countdown {
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .progress-track {
+      margin-top: 12px;
+      width: 100%;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981, var(--accent));
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.4s linear;
+    }
+
+    /* Section Header */
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface-2);
+      color: var(--accent);
+    }
+
+    /* Query Controls */
+    .query-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .query-grid {
+        grid-template-columns: 1fr;
+      }
+      .current-sentence {
+        font-size: 1.5rem;
+      }
+    }
+
+    .query-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .query-label {
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    input[type="datetime-local"],
+    select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+      color-scheme: dark;
+    }
+
+    input[type="datetime-local"]:focus,
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-sm {
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .btn-sm:hover {
+      color: var(--text);
+      border-color: var(--accent-border);
+    }
+
+    .query-result {
+      font-size: 0.92rem;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      min-height: 54px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .query-result .highlight {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .query-result .sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Schedule List */
+    .map-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .map-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .map-item:hover {
+      border-color: rgba(34, 211, 166, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .map-item.is-current {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .map-item.is-next {
+      border-color: rgba(245, 158, 11, 0.55);
+    }
+
+    .map-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .map-item-name {
+      font-weight: 700;
+      font-size: 0.98rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .map-seq {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    .tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    .tag-now {
+      background: var(--accent);
+      color: #05261e;
+    }
+
+    .tag-next {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .map-time {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding-top: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+    }
+
+    details {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      text-align: left;
+    }
+
+    summary {
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 0.8rem;
+      user-select: none;
+    }
+
+    .calib-row {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .calib-row select {
+      flex: 1;
+      min-width: 140px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>
+        <span>[S12]全面战场攻防地图轮换</span>
+        <span class="badge">30分钟轮换</span>
+      </h1>
+      <div class="clock">
+        北京时间 <strong id="bjClock">--:--:--</strong>
+      </div>
+    </header>
+
+    <!-- Current Map Hero -->
+    <section class="card hero">
+      <div class="hero-top">
+        <div class="current-sentence">
+          当前地图是<span class="map-name" id="currentMapName">--</span>
+        </div>
+        <div class="slot-pill" id="currentSlotRange">--:-- - --:--</div>
+      </div>
+      <div class="hero-meta">
+        <div>
+          下一张：<strong id="nextMapName">--</strong>
+          <span id="nextSlotRange">(--:-- - --:--)</span>
+        </div>
+        <div>
+          距离轮换：<span class="countdown" id="countdownText">--:--</span>
+        </div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </section>
+
+    <!-- Query Panel -->
+    <section class="card">
+      <div class="section-header">
+        <div class="section-title">地图轮换查询（以北京时间为准）</div>
+      </div>
+      <div class="query-grid">
+        <!-- Query by Time -->
+        <div class="query-box">
+          <div class="query-label">按北京时间查地图</div>
+          <div class="input-row">
+            <input type="datetime-local" id="queryTimeInput" />
+            <button type="button" class="btn-sm" id="btnNow">现在</button>
+          </div>
+          <div class="query-result" id="timeQueryResult">
+            <span>请选择时间查询</span>
+          </div>
+        </div>
+
+        <!-- Query by Map -->
+        <div class="query-box">
+          <div class="query-label">按地图查下次轮换时间</div>
+          <div class="input-row">
+            <select id="queryMapSelect"></select>
+          </div>
+          <div class="query-result" id="mapQueryResult">
+            <span>请选择地图查询</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full Rotation Schedule -->
+    <section class="card">
+      <div class="section-header">
+        <div class="section-title">完整轮换表（共 13 张 · 一轮 6.5 小时）</div>
+        <div class="tabs">
+          <button type="button" class="tab-btn active" id="tabUpcoming">即将轮换</button>
+          <button type="button" class="tab-btn" id="tabOrder">固定顺序</button>
+        </div>
+      </div>
+      <div class="map-list" id="mapList"></div>
+    </section>
+
+    <footer>
+      <div>轮换顺序：摩格旧城区 → 天际港 → 烬区 → 攀升 → 临界点 → 贯穿 → 堑壕战 → 刀锋 → 断轨 → 风暴眼 → 断层 → 金字塔 → 余震</div>
+      <details>
+        <summary>如遇停服维护导致轮换偏移，点此手动校准</summary>
+        <div class="calib-row">
+          <span style="font-size:0.8rem;color:var(--muted);">当前实际地图：</span>
+          <select id="calibSelect"></select>
+          <button type="button" class="btn-sm" id="btnCalibApply">应用校准</button>
+          <button type="button" class="btn-sm" id="btnCalibReset">恢复默认</button>
+        </div>
+      </details>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const MAPS = [
+        "摩格旧城区",
+        "天际港",
+        "烬区",
+        "攀升",
+        "临界点",
+        "贯穿",
+        "堑壕战",
+        "刀锋",
+        "断轨",
+        "风暴眼",
+        "断层",
+        "金字塔",
+        "余震"
+      ];
+
+      const SLOT_MS = 30 * 60 * 1000; // 30 minutes
+      const BJ_OFFSET_MS = 8 * 60 * 60 * 1000; // UTC+8
+
+      // Default anchor: Beijing Time 2026-12-25 18:00:00 (UTC 2026-12-25 10:00:00) -> 烬区 (index 2)
+      // At 18:30:00 Beijing Time -> 攀升 (index 3)
+      const DEFAULT_ANCHOR_UTC_MS = Date.UTC(2026, 11, 25, 10, 0, 0);
+      const DEFAULT_ANCHOR_INDEX = 2;
+
+      const STORAGE_KEY = "s12_warfare_map_offset_v1";
+      let indexOffset = 0;
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved !== null && !Number.isNaN(parseInt(saved, 10))) {
+          indexOffset = parseInt(saved, 10);
+        }
+      } catch (e) {}
+
+      let viewMode = "upcoming"; // "upcoming" | "order"
+      let lastRenderedSlot = null;
+
+      function mod(n, m) {
+        return ((n % m) + m) % m;
+      }
+
+      // Convert UTC timestamp (ms) to Beijing Date parts via shifted UTC getters (timezone-independent)
+      function getBJParts(utcMs) {
+        const d = new Date(utcMs + BJ_OFFSET_MS);
+        return {
+          year: d.getUTCFullYear(),
+          month: d.getUTCMonth() + 1,
+          day: d.getUTCDate(),
+          hour: d.getUTCHours(),
+          minute: d.getUTCMinutes(),
+          second: d.getUTCSeconds()
+        };
+      }
+
+      function pad(n) {
+        return String(n).padStart(2, "0");
+      }
+
+      function formatBJClock(utcMs) {
+        const p = getBJParts(utcMs);
+        return `${p.year}-${pad(p.month)}-${pad(p.day)} ${pad(p.hour)}:${pad(p.minute)}:${pad(p.second)}`;
+      }
+
+      function formatBJDateTimeLocal(utcMs) {
+        const p = getBJParts(utcMs);
+        return `${p.year}-${pad(p.month)}-${pad(p.day)}T${pad(p.hour)}:${pad(p.minute)}`;
+      }
+
+      function formatBJShortSlot(slotStartUtcMs, referenceUtcMs) {
+        const start = getBJParts(slotStartUtcMs);
+        const end = getBJParts(slotStartUtcMs + SLOT_MS);
+        const ref = getBJParts(referenceUtcMs);
+
+        let dayPrefix = "";
+        const startDayNum = Math.floor((slotStartUtcMs + BJ_OFFSET_MS) / 86400000);
+        const refDayNum = Math.floor((referenceUtcMs + BJ_OFFSET_MS) / 86400000);
+        const dayDiff = startDayNum - refDayNum;
+
+        if (dayDiff === 1) {
+          dayPrefix = "明天 ";
+        } else if (dayDiff === -1) {
+          dayPrefix = "昨天 ";
+        } else if (dayDiff !== 0) {
+          dayPrefix = `${pad(start.month)}-${pad(start.day)} `;
+        }
+
+        return `${dayPrefix}${pad(start.hour)}:${pad(start.minute)} - ${pad(end.hour)}:${pad(end.minute)}`;
+      }
+
+      function getSlotInfo(utcMs) {
+        const slotDiff = Math.floor((utcMs - DEFAULT_ANCHOR_UTC_MS) / SLOT_MS);
+        const slotStartUtcMs = DEFAULT_ANCHOR_UTC_MS + slotDiff * SLOT_MS;
+        const slotEndUtcMs = slotStartUtcMs + SLOT_MS;
+        const mapIndex = mod(DEFAULT_ANCHOR_INDEX + slotDiff + indexOffset, MAPS.length);
+        return {
+          slotDiff,
+          slotStartUtcMs,
+          slotEndUtcMs,
+          mapIndex,
+          mapName: MAPS[mapIndex]
+        };
+      }
+
+      // DOM refs
+      const bjClockEl = document.getElementById("bjClock");
+      const currentMapNameEl = document.getElementById("currentMapName");
+      const currentSlotRangeEl = document.getElementById("currentSlotRange");
+      const nextMapNameEl = document.getElementById("nextMapName");
+      const nextSlotRangeEl = document.getElementById("nextSlotRange");
+      const countdownTextEl = document.getElementById("countdownText");
+      const progressFillEl = document.getElementById("progressFill");
+      const queryTimeInput = document.getElementById("queryTimeInput");
+      const timeQueryResult = document.getElementById("timeQueryResult");
+      const queryMapSelect = document.getElementById("queryMapSelect");
+      const mapQueryResult = document.getElementById("mapQueryResult");
+      const mapListEl = document.getElementById("mapList");
+      const tabUpcomingBtn = document.getElementById("tabUpcoming");
+      const tabOrderBtn = document.getElementById("tabOrder");
+      const calibSelect = document.getElementById("calibSelect");
+
+      // Populate selects
+      MAPS.forEach((name, idx) => {
+        const opt1 = document.createElement("option");
+        opt1.value = idx;
+        opt1.textContent = `${idx + 1}. ${name}`;
+        queryMapSelect.appendChild(opt1);
+
+        const opt2 = document.createElement("option");
+        opt2.value = idx;
+        opt2.textContent = `${idx + 1}. ${name}`;
+        calibSelect.appendChild(opt2);
+      });
+
+      function parseBJInputToUtcMs(value) {
+        if (!value) return null;
+        const m = value.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+        if (!m) return null;
+        const year = parseInt(m[1], 10);
+        const month = parseInt(m[2], 10);
+        const day = parseInt(m[3], 10);
+        const hour = parseInt(m[4], 10);
+        const minute = parseInt(m[5], 10);
+        return Date.UTC(year, month - 1, day, hour, minute, 0) - BJ_OFFSET_MS;
+      }
+
+      function updateTimeQuery() {
+        const utcMs = parseBJInputToUtcMs(queryTimeInput.value);
+        if (utcMs === null) {
+          timeQueryResult.innerHTML = "<span>请输入有效的北京时间</span>";
+          return;
+        }
+        const info = getSlotInfo(utcMs);
+        const nextInfo = getSlotInfo(info.slotEndUtcMs);
+        const pStart = getBJParts(info.slotStartUtcMs);
+        const pEnd = getBJParts(info.slotEndUtcMs);
+        const slotStr = `${pStart.year}-${pad(pStart.month)}-${pad(pStart.day)} ${pad(pStart.hour)}:${pad(pStart.minute)} - ${pad(pEnd.hour)}:${pad(pEnd.minute)}`;
+        timeQueryResult.innerHTML = `
+          <div>该时段地图是 <span class="highlight">${info.mapName}</span></div>
+          <div class="sub">时段：${slotStr} · 下一张：${nextInfo.mapName}</div>
+        `;
+      }
+
+      function updateMapQuery(nowUtcMs) {
+        const targetIdx = parseInt(queryMapSelect.value, 10);
+        const nowInfo = getSlotInfo(nowUtcMs);
+        const stepsAhead = mod(targetIdx - nowInfo.mapIndex, MAPS.length);
+        const firstStart = nowInfo.slotStartUtcMs + stepsAhead * SLOT_MS;
+        const secondStart = firstStart + MAPS.length * SLOT_MS;
+
+        if (stepsAhead === 0) {
+          const remainMin = Math.ceil((nowInfo.slotEndUtcMs - nowUtcMs) / 60000);
+          mapQueryResult.innerHTML = `
+            <div><span class="highlight">${MAPS[targetIdx]}</span> 正在进行中（剩余约 ${remainMin} 分钟）</div>
+            <div class="sub">下一次：${formatBJShortSlot(secondStart, nowUtcMs)}</div>
+          `;
+        } else {
+          const totalWaitMins = Math.max(1, Math.ceil((firstStart - nowUtcMs) / 60000));
+          const waitHours = Math.floor(totalWaitMins / 60);
+          const waitMins = totalWaitMins % 60;
+          const waitStr =
+            waitHours > 0
+              ? waitMins > 0
+                ? `${waitHours}小时${waitMins}分钟后`
+                : `${waitHours}小时后`
+              : `${waitMins}分钟后`;
+          mapQueryResult.innerHTML = `
+            <div>最近一次：<span class="highlight">${formatBJShortSlot(firstStart, nowUtcMs)}</span>（${waitStr}）</div>
+            <div class="sub">再下一次：${formatBJShortSlot(secondStart, nowUtcMs)}</div>
+          `;
+        }
+      }
+
+      function renderSchedule(nowUtcMs) {
+        const nowInfo = getSlotInfo(nowUtcMs);
+        const items = [];
+
+        if (viewMode === "upcoming") {
+          for (let offset = 0; offset < MAPS.length; offset++) {
+            const idx = mod(nowInfo.mapIndex + offset, MAPS.length);
+            const slotStart = nowInfo.slotStartUtcMs + offset * SLOT_MS;
+            items.push({ idx, offset, slotStart });
+          }
+        } else {
+          for (let idx = 0; idx < MAPS.length; idx++) {
+            const offset = mod(idx - nowInfo.mapIndex, MAPS.length);
+            const slotStart = nowInfo.slotStartUtcMs + offset * SLOT_MS;
+            items.push({ idx, offset, slotStart });
+          }
+        }
+
+        mapListEl.innerHTML = items
+          .map(({ idx, offset, slotStart }) => {
+            const isCurrent = offset === 0;
+            const isNext = offset === 1;
+            const cls = isCurrent ? "map-item is-current" : isNext ? "map-item is-next" : "map-item";
+            const tag = isCurrent
+              ? '<span class="tag tag-now">当前</span>'
+              : isNext
+              ? '<span class="tag tag-next">下一张</span>'
+              : "";
+            return `
+              <div class="${cls}" data-map-idx="${idx}" title="点击查询「${MAPS[idx]}」的轮换时间">
+                <div class="map-item-top">
+                  <div class="map-item-name">
+                    <span class="map-seq">#${idx + 1}</span>
+                    <span>${MAPS[idx]}</span>
+                  </div>
+                  ${tag}
+                </div>
+                <div class="map-time">${formatBJShortSlot(slotStart, nowUtcMs)}</div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function tick(forceRender) {
+        const now = Date.now();
+        bjClockEl.textContent = formatBJClock(now);
+
+        const info = getSlotInfo(now);
+        const nextInfo = getSlotInfo(info.slotEndUtcMs);
+
+        currentMapNameEl.textContent = info.mapName;
+        currentSlotRangeEl.textContent = formatBJShortSlot(info.slotStartUtcMs, now);
+        nextMapNameEl.textContent = nextInfo.mapName;
+        nextSlotRangeEl.textContent = `(${formatBJShortSlot(nextInfo.slotStartUtcMs, now)})`;
+
+        const remainMs = Math.max(0, info.slotEndUtcMs - now);
+        const remainTotalSec = Math.floor(remainMs / 1000);
+        const mins = Math.floor(remainTotalSec / 60);
+        const secs = remainTotalSec % 60;
+        countdownTextEl.textContent = `${pad(mins)}:${pad(secs)}`;
+
+        const elapsedPct = Math.min(100, Math.max(0, ((now - info.slotStartUtcMs) / SLOT_MS) * 100));
+        progressFillEl.style.width = `${elapsedPct.toFixed(2)}%`;
+
+        document.title = `${info.mapName} - [S12]全面战场攻防地图轮换`;
+        updateMapQuery(now);
+
+        if (forceRender || lastRenderedSlot !== info.slotDiff) {
+          lastRenderedSlot = info.slotDiff;
+          renderSchedule(now);
+          calibSelect.value = info.mapIndex;
+        }
+      }
+
+      // Event Listeners
+      queryTimeInput.addEventListener("input", updateTimeQuery);
+      document.getElementById("btnNow").addEventListener("click", () => {
+        queryTimeInput.value = formatBJDateTimeLocal(Date.now());
+        updateTimeQuery();
+      });
+
+      queryMapSelect.addEventListener("change", () => updateMapQuery(Date.now()));
+
+      mapListEl.addEventListener("click", (e) => {
+        const card = e.target.closest(".map-item");
+        if (!card) return;
+        const idx = card.getAttribute("data-map-idx");
+        queryMapSelect.value = idx;
+        updateMapQuery(Date.now());
+      });
+
+      tabUpcomingBtn.addEventListener("click", () => {
+        viewMode = "upcoming";
+        tabUpcomingBtn.classList.add("active");
+        tabOrderBtn.classList.remove("active");
+        renderSchedule(Date.now());
+      });
+
+      tabOrderBtn.addEventListener("click", () => {
+        viewMode = "order";
+        tabOrderBtn.classList.add("active");
+        tabUpcomingBtn.classList.remove("active");
+        renderSchedule(Date.now());
+      });
+
+      document.getElementById("btnCalibApply").addEventListener("click", () => {
+        const now = Date.now();
+        const desiredIdx = parseInt(calibSelect.value, 10);
+        const slotDiff = Math.floor((now - DEFAULT_ANCHOR_UTC_MS) / SLOT_MS);
+        const baseIdx = mod(DEFAULT_ANCHOR_INDEX + slotDiff, MAPS.length);
+        indexOffset = mod(desiredIdx - baseIdx, MAPS.length);
+        try {
+          localStorage.setItem(STORAGE_KEY, String(indexOffset));
+        } catch (e) {}
+        tick(true);
+        updateTimeQuery();
+      });
+
+      document.getElementById("btnCalibReset").addEventListener("click", () => {
+        indexOffset = 0;
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (e) {}
+        tick(true);
+        updateTimeQuery();
+      });
+
+      // Init
+      const initNow = Date.now();
+      queryTimeInput.value = formatBJDateTimeLocal(initNow);
+      queryMapSelect.value = String(getSlotInfo(initNow).mapIndex);
+      tick(true);
+      updateTimeQuery();
+
+      setInterval(() => tick(false), 1000);
+    })();
+  </script>
+</body>
+</html>
