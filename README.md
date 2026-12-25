@@ -2,7 +2,7 @@
 
 > **在线查询入口：**
 > - 👉 **[主站地址：kianakaslana.cn/sjzgf](http://kianakaslana.cn/sjzgf)**
-> - 👉 **[GitHub Pages 备用（HTTPS）：ts1ngyun.github.io/s12-map-rotation](https://ts1ngyun.github.io/s12-map-rotation/)**
+> - 👉 **[GitHub Pages 备用（HTTPS）：ts1ngyun.github.io/DF-Attack-and-Defend-map-rotation](https://ts1ngyun.github.io/DF-Attack-and-Defend-map-rotation/)**
 
 - **GitHub 主页：** [Ts1ngyun](https://github.com/Ts1ngyun)
 - **哔哩哔哩主页：** [-・_・- 的个人空间](https://space.bilibili.com/405797810)
@@ -43,4 +43,4 @@
 
 ## 本地离线使用
 
-除了直接通过上方 [GitHub Pages 在线链接](https://ts1ngyun.github.io/s12-map-rotation/) 访问外，也可以直接下载本仓库的 [index.html](./index.html)，用任意浏览器双击打开即可离线使用。
+除了直接通过上方 [GitHub Pages 在线链接](https://ts1ngyun.github.io/DF-Attack-and-Defend-map-rotation/) 访问外，也可以直接下载本仓库的 [index.html](./index.html)，用任意浏览器双击打开即可离线使用。
