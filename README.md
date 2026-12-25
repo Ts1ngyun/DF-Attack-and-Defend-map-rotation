@@ -1,6 +1,8 @@
 # [S12]全面战场攻防地图轮换
 
-> **在线查询入口：** 👉 **[点击直接打开查询页面](https://ts1ngyun.github.io/s12-map-rotation/)**
+> **在线查询入口：**
+> - 👉 **[主站地址：kianakaslana.cn/sjzgf](http://kianakaslana.cn/sjzgf)**
+> - 👉 **[GitHub Pages 备用（HTTPS）：ts1ngyun.github.io/s12-map-rotation](https://ts1ngyun.github.io/s12-map-rotation/)**
 
 觉得好用欢迎给本仓库点个 **Star ⭐** 支持一下！
 
