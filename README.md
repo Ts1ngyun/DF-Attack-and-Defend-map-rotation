@@ -4,9 +4,7 @@
 > - 👉 **[主站地址：kianakaslana.cn/sjzgf](http://kianakaslana.cn/sjzgf)**
 > - 👉 **[GitHub Pages 备用（HTTPS）：ts1ngyun.github.io/s12-map-rotation](https://ts1ngyun.github.io/s12-map-rotation/)**
 
-觉得好用欢迎给本仓库点个 **Star ⭐** 支持一下！
-
-- **GitHub 主页：** [Ts1ngyun](https://github.com/Ts1ngyun)（求 Star ⭐）
+- **GitHub 主页：** [Ts1ngyun](https://github.com/Ts1ngyun)
 - **哔哩哔哩主页：** [-・_・- 的个人空间](https://space.bilibili.com/405797810)
 
 ---
